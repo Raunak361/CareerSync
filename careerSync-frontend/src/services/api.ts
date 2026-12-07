@@ -1,5 +1,5 @@
 import axios from 'axios';
-import keycloak from './keycloak';
+import supabase from './supabase';
 import type { Company, Opportunity, UserProfile } from '../types';
 
 const api = axios.create({
@@ -7,22 +7,17 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Refresh the token if it expires within 30s, then attach it.
+// Supabase persists and refreshes the session. Attach its current access token to API calls.
 api.interceptors.request.use(async (config) => {
-  if (keycloak?.authenticated) {
-    try { await keycloak.updateToken(30); } catch { keycloak.login(); }
-    if (keycloak.token) config.headers.Authorization = `Bearer ${keycloak.token}`;
+  if (supabase) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      config.headers.Authorization = `Bearer ${session.access_token}`;
+    }
   }
   return config;
 });
 
-api.interceptors.response.use(
-  (r) => r,
-  (error) => {
-    if (error?.response?.status === 401 && keycloak?.authenticated) keycloak.login();
-    return Promise.reject(error);
-  },
-);
 
 export function errorMessage(e: unknown, fallback: string): string {
   const err = e as { response?: { data?: { message?: string } }; message?: string };
