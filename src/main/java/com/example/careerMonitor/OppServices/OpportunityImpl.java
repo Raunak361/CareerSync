@@ -24,6 +24,7 @@ public class OpportunityImpl implements OpportunityService {
     private final UserCompanyRepo userCompanyRepo;
 
     @Override
+    @Transactional(readOnly = true)
     public List<OpportunityResponseDto> getAllOpportunityByUserId(String userId) {
         List<UserCompanyRelation> relation = userCompanyRepo.findAllByUserId(userId);
         List<Opportunity> opportunities = new ArrayList<>();
@@ -40,6 +41,7 @@ public class OpportunityImpl implements OpportunityService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<OpportunityResponseDto> getAllOpportunityByUserIdAndExperience(Integer experience, String userId) {
         List<UserCompanyRelation> relation = userCompanyRepo.findAllByUserId(userId);
         List<Opportunity> opportunities = new ArrayList<>();
