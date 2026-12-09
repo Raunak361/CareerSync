@@ -1,29 +1,26 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BriefcaseBusiness, Building2, UserRound, LogOut, Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { BriefcaseBusiness, Building2, UserRound, LogOut } from 'lucide-react';
+import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 const links = [
-  { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
   { to: '/companies', label: 'Companies', icon: Building2 },
-  { to: '/profile', label: 'My profile', icon: UserRound },
+  { to: '/opportunities', label: 'Opportunities', icon: BriefcaseBusiness },
+  { to: '/profile', label: 'Profile', icon: UserRound },
 ];
 
 export default function AppLayout() {
   const { logout, userName } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const current = links.find((l) => location.pathname.startsWith(l.to)) ?? links[0];
-
-  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  const current = links.find((l) => location.pathname.startsWith(l.to)) ?? links[1];
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [location.pathname]);
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+      <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark"><BriefcaseBusiness size={18} /></span>
           <span>Career<span className="brand-accent">Sync</span></span>
-          <button className="icon-button mobile-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
         </div>
         <nav aria-label="Main">
           {links.map(({ to, label, icon: Icon }) => (
@@ -37,14 +34,24 @@ export default function AppLayout() {
           <button className="nav-link" onClick={logout}><LogOut size={18} /><span>Sign out</span></button>
         </div>
       </aside>
-      {menuOpen && <button className="mobile-scrim" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
       <main className="main-area">
         <header className="topbar">
-          <button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
+          <div className="topbar-brand">
+            <span className="brand-mark"><BriefcaseBusiness size={17} /></span>
+            <span>Career<span className="brand-accent">Sync</span></span>
+          </div>
           <h1>{current.label}</h1>
+          <span className="topbar-user">{userName || 'Your workspace'}</span>
         </header>
         <section className="page-content"><Outlet /></section>
       </main>
+      <nav className="mobile-tabbar" aria-label="Primary navigation">
+        {links.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => `mobile-tab ${isActive ? 'active' : ''}`}>
+            <Icon size={21} strokeWidth={2.1} /><span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import supabase from './supabase';
 import type { Company, Opportunity, UserProfile } from '../types';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://careersync-q6mp.onrender.com/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
